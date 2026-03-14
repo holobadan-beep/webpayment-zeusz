@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zeus Payment</title>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+
+body{
+color:#f5e6d3;
+background:#2b1e14;
+height:100vh;
+}
+
+/* VIDEO */
+
+.bg-video{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+object-fit:cover;
+z-index:-2
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+z-index:-1
+}
+
+/* HEADER */
+
+.container{padding:25px}
+
+.title{
+font-size:28px;
+font-weight:bold;
+color:#f5e6d3;
+margin-bottom:15px;
+}
+
+.note{
+background:#3a2a1f;
+padding:15px;
+border-radius:10px
+}
+
+/* MENU */
+
+.bottom-menu{
+position:fixed;
+bottom:0;
+width:100%;
+height:65px;
+background:#3a2a1f;
+display:flex;
+justify-content:space-around;
+align-items:center;
+border-top:2px solid #6b4b2a
+}
+
+.menu-btn{
+text-align:center;
+font-size:12px;
+cursor:pointer
+}
+
+.menu-icon{
+font-size:20px;
+display:block
+}
+
+/* POPUP */
+
+.popup{
+position:fixed;
+bottom:-100%;
+left:0;
+width:100%;
+background:#2b1e14;
+padding:20px;
+border-radius:20px 20px 0 0;
+transition:.4s;
+max-height:80vh;
+overflow:auto
+}
+
+.popup.active{bottom:70px}
+
+/* PAYMENT */
+
+.item{
+background:#3a2a1f;
+padding:15px;
+border-radius:10px;
+margin-bottom:10px;
+cursor:pointer
+}
+
+button{
+margin-top:8px;
+padding:10px;
+border:none;
+background:#6b4b2a;
+color:#f5e6d3;
+border-radius:6px;
+cursor:pointer
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:5px;
+border:none;
+border-radius:6px
+}
+
+/* TOOLS GRID */
+
+.tools-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+
+.tool-card{
+background:#3a2a1f;
+padding:18px;
+border-radius:12px;
+text-align:center;
+cursor:pointer;
+transition:.3s
+}
+
+.tool-card:hover{
+background:#5c432e
+}
+
+.tool-card span{
+display:block;
+font-size:11px;
+margin-top:5px
+}
+
+/* TOOL PANEL */
+
+.tool-panel{
+display:none;
+margin-top:15px;
+background:#3a2a1f;
+padding:15px;
+border-radius:10px
+}
+
+.tool-panel.active{
+display:block
+}
+
+.qr-img{margin-top:10px;width:150px}
+
+.qris{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+justify-content:center;
+align-items:center
+}
+
+.qris img{width:80%;max-width:400px}
+
+</style>
+</head>
+
+<body>
+
+<video autoplay muted loop playsinline class="bg-video">
+<source src="https://files.catbox.moe/qt64pa.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+<div class="title">PAYMENT ZEUS</div>
+
+<div class="note">
+<span id="typing"></span>
+</div>
+
+</div>
+
+
+<!-- PAYMENT PANEL -->
+
+<div class="popup" id="payment">
+
+<div class="item" onclick="copy('083185781632')">
+DANA<br>083185781632<br>ATAS NAMA: D/F
+</div>
+
+<div class="item" onclick="copy('85775217607')">
+GOPAY<br>85775217607<br>ATAS NAMA: ADIT
+</div>
+
+<div class="item" onclick="openQR()">QRIS</div>
+
+<h3>Upload Bukti TF</h3>
+
+<input type="file" id="file">
+
+<button onclick="sendPhoto()">Kirim Bukti</button>
+
+</div>
+
+
+<!-- TOOLS PANEL -->
+
+<div class="popup" id="tools">
+
+<div class="tools-grid">
+
+<div class="tool-card" onclick="showTool('qrTool')">⚡<span>QR</span></div>
+<div class="tool-card" onclick="showTool('ipTool')">🌐<span>IP</span></div>
+<div class="tool-card" onclick="showTool('baseTool')">🔐<span>Base64</span></div>
+<div class="tool-card" onclick="showTool('encTool')">🧠<span>Encrypt</span></div>
+<div class="tool-card" onclick="showTool('shortTool')">🔗<span>Short</span></div>
+
+</div>
+
+
+<div class="tool-panel" id="qrTool">
+
+<h3>QR Generator</h3>
+
+<input id="qrText">
+
+<button onclick="makeQR()">Generate</button>
+
+<img id="qrImg" class="qr-img">
+
+</div>
+
+
+<div class="tool-panel" id="ipTool">
+
+<h3>IP Lookup</h3>
+
+<input id="ipInput">
+
+<button onclick="ipLookup()">Check</button>
+
+<div id="ipResult"></div>
+
+</div>
+
+
+<div class="tool-panel" id="baseTool">
+
+<h3>Base64</h3>
+
+<textarea id="base"></textarea>
+
+<button onclick="enc()">Encode</button>
+<button onclick="dec()">Decode</button>
+
+<div id="baseResult"></div>
+
+</div>
+
+
+<div class="tool-panel" id="encTool">
+
+<h3>Encrypt SHA256</h3>
+
+<input id="encText">
+
+<button onclick="encrypt()">Encrypt</button>
+
+<div id="encResult"></div>
+
+</div>
+
+
+<div class="tool-panel" id="shortTool">
+
+<h3>Link Shortener</h3>
+
+<input id="short">
+
+<button onclick="shortLink()">Shorten</button>
+
+<div id="shortResult"></div>
+
+</div>
+
+</div>
+
+
+<!-- QRIS -->
+
+<div class="qris" id="qris" onclick="closeQR()">
+<img src="https://files.catbox.moe/z314e1.jpg">
+</div>
+
+
+<!-- MENU -->
+
+<div class="bottom-menu">
+
+<div class="menu-btn" onclick="toggle('payment')">
+<span class="menu-icon">💳</span>
+Payment
+</div>
+
+<div class="menu-btn" onclick="toggle('tools')">
+<span class="menu-icon">🛠</span>
+Tools
+</div>
+
+<div class="menu-btn">
+<a href="https://t.me/alltestizeusz2">
+<span class="menu-icon">📢</span>
+Channel
+</a>
+</div>
+
+<div class="menu-btn">
+<a href="https://t.me/zeuszjir">
+<span class="menu-icon">📩</span>
+Contact
+</a>
+</div>
+
+</div>
+
+
+<script>
+
+const BOT_TOKEN="8671168294:AAEiMUfwXOdqX6TGCwKKByjhVvdZjF1BK7U"
+const CHAT_ID="1754658627"
+
+/* TYPING */
+
+const text="Hallo, saya ada seorang pelajar yang lumayan suka tentang coding..."
+
+let i=0
+function typing(){
+if(i<text.length){
+typingText.innerHTML+=text.charAt(i)
+i++
+setTimeout(typing,25)
+}}
+typing()
+
+/* MENU */
+
+function toggle(id){
+document.getElementById(id).classList.toggle("active")
+}
+
+/* COPY */
+
+function copy(t){
+navigator.clipboard.writeText(t)
+alert("Nomor dicopy")
+}
+
+/* QR */
+
+function openQR(){
+qris.style.display="flex"
+}
+
+function closeQR(){
+qris.style.display="none"
+}
+
+/* TELEGRAM */
+
+function sendPhoto(){
+
+let file=document.getElementById("file").files[0]
+
+let form=new FormData()
+
+form.append("chat_id",CHAT_ID)
+form.append("photo",file)
+
+fetch("https://api.telegram.org/bot"+BOT_TOKEN+"/sendPhoto",{
+method:"POST",
+body:form
+})
+
+alert("Bukti terkirim")
+
+}
+
+/* TOOL SWITCH */
+
+function showTool(id){
+
+document.querySelectorAll(".tool-panel")
+.forEach(t=>t.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+}
+
+/* QR */
+
+function makeQR(){
+qrImg.src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+qrText.value
+}
+
+/* IP */
+
+function ipLookup(){
+
+fetch("https://ipapi.co/"+ipInput.value+"/json/")
+.then(r=>r.json())
+.then(d=>{
+ipResult.innerHTML=d.city+" "+d.country_name
+})
+
+}
+
+/* BASE64 */
+
+function enc(){baseResult.innerText=btoa(base.value)}
+function dec(){baseResult.innerText=atob(base.value)}
+
+/* SHA256 */
+
+async function encrypt(){
+
+const msg=new TextEncoder().encode(encText.value)
+
+const hash=await crypto.subtle.digest("SHA-256",msg)
+
+const arr=Array.from(new Uint8Array(hash))
+
+encResult.innerText=arr.map(b=>b.toString(16).padStart(2,"0")).join("")
+
+}
+
+/* SHORT LINK */
+
+function shortLink(){
+
+fetch("https://tinyurl.com/api-create.php?url="+short.value)
+.then(r=>r.text())
+.then(d=>shortResult.innerText=d)
+
+}
+
+</script>
+
+</body>
+</html>
